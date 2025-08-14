@@ -45,14 +45,14 @@ class EncoderRNN(nn.Module):
 
         """ version 3.0 """
         # for segmenter initialization
-        total_edu_loss = torch.FloatTensor([0.0]).cuda()
+        total_edu_loss = torch.FloatTensor([0.0])
         predict_edu_breaks_list = []
         tem_outputs = []
 
         """ For averaging the edu level embeddings START """
         for i in range(len(input_sentence)):
             bert_token_ids = [self.bert_tokenizer.convert_tokens_to_ids(input_sentence[i])]
-            bert_token_ids = torch.LongTensor(bert_token_ids).cuda()
+            bert_token_ids = torch.LongTensor(bert_token_ids)
             # print(bert_token_ids.shape)
 
             """ fixed sliding window for encoding long sequence """
@@ -122,7 +122,7 @@ class EncoderRNN(nn.Module):
             max_edu_break_num = max([len(tmp_l) for tmp_l in predict_edu_breaks_list])
         for output in tem_outputs:
             cur_break_num = output.size(1)
-            all_outputs.append(torch.cat([output, torch.zeros(1, max_edu_break_num - cur_break_num, self.word_dim).cuda()], dim=1))
+            all_outputs.append(torch.cat([output, torch.zeros(1, max_edu_break_num - cur_break_num, self.word_dim)], dim=1))
 
         res_merged_output = torch.cat(all_outputs, dim=0)
         res_merged_hidden = torch.cat(all_hidden, dim=1)
@@ -132,7 +132,7 @@ class EncoderRNN(nn.Module):
     def GetEDURepresentation(self, input_sentence):
         tmp_max_token_num = len(input_sentence[0])
         bert_token_ids = [self.bert_tokenizer.convert_tokens_to_ids(v) + [5, ] * (tmp_max_token_num - len(v)) for k, v in enumerate(input_sentence)]
-        bert_token_ids = torch.LongTensor(bert_token_ids).cuda()
+        bert_token_ids = torch.LongTensor(bert_token_ids)
         bert_embeddings = self.language_model(bert_token_ids)
 
         return bert_embeddings[0]
@@ -284,12 +284,12 @@ class Segmenter_pointer(nn.Module):
         outputs = outputs.squeeze()
         cur_decoder_hidden = outputs[-1, :].unsqueeze(0).unsqueeze(0)
         edu_breaks = [0] + edu_breaks
-        total_loss = torch.FloatTensor([0.0]).cuda()
+        total_loss = torch.FloatTensor([0.0])
         for step, start_index in enumerate(edu_breaks[:-1]):
             cur_decoder_output, cur_decoder_hidden = self.decoder(outputs[start_index].unsqueeze(0).unsqueeze(0), last_hidden=cur_decoder_hidden)
 
             _, log_atten_weights = self.pointer(outputs[start_index:], cur_decoder_output.squeeze(0).squeeze(0))
-            cur_ground_index = torch.tensor([edu_breaks[step + 1] - start_index]).cuda()
+            cur_ground_index = torch.tensor([edu_breaks[step + 1] - start_index])
             total_loss = total_loss + self.loss_function(log_atten_weights, cur_ground_index)
 
         return total_loss
@@ -324,7 +324,7 @@ class Segmenter(nn.Module):
         self.drop_out = nn.Dropout(p=0.5)
         self.linear = nn.Linear(hidden_size, 2)
         self.linear_start = nn.Linear(hidden_size, 2)
-        self.loss_function = nn.CrossEntropyLoss(weight=torch.Tensor([1.0, 10.0]).cuda())
+        self.loss_function = nn.CrossEntropyLoss(weight=torch.Tensor([1.0, 10.0]))
 
     def forward(self):
         raise RuntimeError('Segmenter does not have forward process.')
@@ -339,8 +339,8 @@ class Segmenter(nn.Module):
         for i in edu_breaks[:-1]:
             edu_start_target[i + 1] = 1
 
-        edu_break_target = torch.LongTensor(edu_break_target).cuda()
-        edu_start_target = torch.LongTensor(edu_start_target).cuda()
+        edu_break_target = torch.LongTensor(edu_break_target)
+        edu_start_target = torch.LongTensor(edu_start_target)
         outputs = self.linear(self.drop_out(word_embeddings))
         start_outputs = self.linear_start(self.drop_out(word_embeddings))
 

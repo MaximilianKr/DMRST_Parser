@@ -55,7 +55,7 @@ class ParsingNet(nn.Module):
         Span_LossFunction = nn.NLLLoss()
 
         Loss_label_batch = 0
-        Loss_tree_batch = torch.FloatTensor([0.0]).cuda()
+        Loss_tree_batch = torch.FloatTensor([0.0])
         Loop_label_batch = 0
         Loop_tree_batch = 0
 
@@ -64,7 +64,7 @@ class ParsingNet(nn.Module):
 
             cur_LabelIndex = LabelIndex[i]
             cur_LabelIndex = torch.tensor(cur_LabelIndex)
-            cur_LabelIndex = cur_LabelIndex.cuda()
+            cur_LabelIndex = cur_LabelIndex
             cur_ParsingIndex = ParsingIndex[i]
             cur_DecoderInputIndex = DecoderInputIndex[i]
             cur_ParentsIndex = ParentsIndex[i]
@@ -130,7 +130,7 @@ class ParsingNet(nn.Module):
 
                             _, log_atten_weights = self.pointer(cur_EncoderOutputs[stack_head[:-1]], cur_decoder_output.squeeze(0).squeeze(0))
                             cur_ground_index = torch.tensor([int(cur_ParsingIndex[j]) - int(stack_head[0])])
-                            cur_ground_index = cur_ground_index.cuda()
+                            cur_ground_index = cur_ground_index
                             Loss_tree_batch = Loss_tree_batch + Span_LossFunction(log_atten_weights, cur_ground_index)
 
                             # Compute Classifier Loss
@@ -194,8 +194,8 @@ class ParsingNet(nn.Module):
         Label_LossFunction = nn.NLLLoss()
         Span_LossFunction = nn.NLLLoss()
 
-        Loss_label_batch = torch.FloatTensor([0.0]).cuda()
-        Loss_tree_batch = torch.FloatTensor([0.0]).cuda()
+        Loss_label_batch = torch.FloatTensor([0.0])
+        Loss_tree_batch = torch.FloatTensor([0.0])
         Loop_label_batch = 0
         Loop_tree_batch = 0
 
@@ -212,7 +212,7 @@ class ParsingNet(nn.Module):
 
             cur_LabelIndex = LabelIndex[i]
             cur_LabelIndex = torch.tensor(cur_LabelIndex)
-            cur_LabelIndex = cur_LabelIndex.cuda()
+            cur_LabelIndex = cur_LabelIndex
             cur_ParsingIndex = ParsingIndex[i]
 
             if len(EDU_breaks[i]) == 1:
@@ -358,7 +358,6 @@ class ParsingNet(nn.Module):
                             temp_ground = stack_head[-2] - stack_head[0]
                         # Compute Tree Loss
                         cur_ground_index = torch.tensor([temp_ground])
-                        cur_ground_index = cur_ground_index.cuda()
 
                         if use_pred_segmentation is False:
                             Loss_tree_batch = Loss_tree_batch + Span_LossFunction(log_atten_weights, cur_ground_index)

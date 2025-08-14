@@ -53,16 +53,15 @@ if __name__ == '__main__':
     """ BERT tokenizer and model """
     bert_tokenizer = AutoTokenizer.from_pretrained("xlm-roberta-base", use_fast=True)
     bert_model = AutoModel.from_pretrained("xlm-roberta-base")
-
-    bert_model = bert_model.cuda()
+    bert_model = bert_model.cpu()
 
     for name, param in bert_model.named_parameters():
         param.requires_grad = False
 
     model = ParsingNet(bert_model, bert_tokenizer=bert_tokenizer)
 
-    model = model.cuda()
-    model.load_state_dict(torch.load(model_path))
+    # model = model.cuda()
+    model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
     model = model.eval()
 
     Test_InputSentences = open("./data/text_for_inference.txt").readlines()
